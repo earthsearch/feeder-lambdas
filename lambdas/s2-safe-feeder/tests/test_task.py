@@ -149,7 +149,7 @@ def test_with_safe_fields_derives_href_baseline_and_id() -> None:
 
     assert rows == [
         {
-            "safe_href": f"s3://{SAFE_BUCKET}/{safe_key}",
+            "safe_href": f"s3://{SAFE_BUCKET}/{safe_key}/manifest.safe",
             "safe_name": safe_key.removeprefix("safe/"),
             "processing_baseline": baseline,
             "id": expected_id,
@@ -176,7 +176,10 @@ def test_item_id_matches_task_ids_from_geoparquet() -> None:
 
 def expected_record(index: int) -> dict[str, Any]:
     safe_key, _, _, expected_id = EXPECTED_SAFES[index]
-    return {"id": expected_id, "safe_href": f"s3://{SAFE_BUCKET}/{safe_key}"}
+    return {
+        "id": expected_id,
+        "safe_href": f"s3://{SAFE_BUCKET}/{safe_key}/manifest.safe",
+    }
 
 
 # EXPECTED_SAFES surviving the default filters (>=05.00, <=05.99, !=05.09) and the
@@ -218,7 +221,7 @@ def test_format_cirrus_payload(monkeypatch: pytest.MonkeyPatch) -> None:
             "sentinel-2-c1-l2a/workflow-sentinel-2-c1-l2a/"
             "S2B_T19GEQ_20230305T142205_L2A"
         ),
-        "safe_href": "s3://test-safe-bucket/safe/S2B_MSIL2A_20230305T140709_N0510_R110_T19GEQ_20240819T200028.SAFE",
+        "safe_href": "s3://test-safe-bucket/safe/S2B_MSIL2A_20230305T140709_N0510_R110_T19GEQ_20240819T200028.SAFE/manifest.safe",
         "process": [
             {
                 "workflow": "sentinel-2-c1-l2a",

@@ -87,9 +87,17 @@ def item_id() -> pl.Expr:
 def with_safe_fields(safes: pl.LazyFrame) -> pl.LazyFrame:
     """Adds safe_href, safe_name, processing_baseline and id to scan_inventory rows."""
     return safes.with_columns(
-        pl.concat_str([pl.lit("s3://"), "bucket", pl.lit("/"), "safe_key"]).alias(
-            "safe_href"
-        ),
+        # The task strips this suffix back to the SAFE folder; the href names a real
+        # object instead of a bare key prefix.
+        pl.concat_str(
+            [
+                pl.lit("s3://"),
+                "bucket",
+                pl.lit("/"),
+                "safe_key",
+                pl.lit("/manifest.safe"),
+            ]
+        ).alias("safe_href"),
         pl.col("safe_key").str.extract(r"([^/]+)$", 1).alias("safe_name"),
     ).with_columns(
         processing_baseline().alias("processing_baseline"),

@@ -61,7 +61,8 @@ Each invocation handles exactly one inventory part:
 1. Keep one row per SAFE: its `DATASTRIP/DS_*/MTD_DS.xml` key. A SAFE split
    across two parts is therefore queued by exactly one of them, and a SAFE
    without that key is never queued.
-2. Derive `safe_href` (`s3://<bucket>/<path>/<name>.SAFE`), the processing
+2. Derive `safe_href` (`s3://<bucket>/<path>/<name>.SAFE/manifest.safe`; the
+   task strips the `/manifest.safe` suffix to find the SAFE folder), the processing
    baseline, and the Earth Search item ID (the task's rule).
 3. Drop non-L2A SAFEs and SAFEs it can't parse.
 4. Apply the baseline filters, then `limit`.
@@ -71,6 +72,10 @@ Each invocation handles exactly one inventory part:
 Only L2A SAFEs are queued because any other product would get its L2A scene's
 item ID. Once the task rejects it as INVALID, Cirrus skips that ID for good, and
 the real L2A scene would never be processed.
+
+The item ID derivation was verified on 2026-12-02 against the production SAFE
+inventory: for a sample of every processing baseline present (03.01, 05.00,
+05.10, 05.11 on S2A and S2B), the feeder's ID matched the task's `scene_id`.
 
 The feeder never reads the SAFE bucket itself; only the task does.
 
